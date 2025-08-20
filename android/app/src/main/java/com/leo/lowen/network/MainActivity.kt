@@ -1,4 +1,4 @@
-package com.leolowennetwork
+ package com.leo.lowen.network
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

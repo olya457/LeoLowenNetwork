@@ -1,4 +1,4 @@
-package com.leolowennetwork
+package com.leo.lowen.network
 
 import android.app.Application
 import com.facebook.react.PackageList
