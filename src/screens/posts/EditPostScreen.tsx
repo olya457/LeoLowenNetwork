@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
@@ -14,6 +13,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostsStackParamList } from '../../navigation/types';
 import { usePosts } from '../../store/posts';
@@ -37,7 +37,12 @@ function useSize() {
 
 export default function EditPostScreen({ navigation, route }: Props) {
   const { getPost, updatePost } = usePosts();
-  const post = getPost(route.params.id);
+
+  const id = route?.params?.id;
+  const post = id ? getPost(id) : undefined;
+
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
 
   const [title, setTitle] = useState(post?.title ?? '');
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? '');
@@ -45,8 +50,9 @@ export default function EditPostScreen({ navigation, route }: Props) {
   const [masterName, setMasterName] = useState(post?.masterName ?? '');
   const [imageUri, setImageUri] = useState<string | undefined>(post?.imageUri);
 
-  const { sz, isSmall, SW } = useSize();
+  const { sz } = useSize();
 
+ 
   useEffect(() => {
     if (!post) navigation.goBack();
   }, [post, navigation]);
@@ -82,7 +88,7 @@ export default function EditPostScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={[styles.header, { paddingHorizontal: sz(16), paddingTop: sz(6), paddingBottom: sz(12) }]}>
+      <View style={[styles.header, { paddingHorizontal: sz(16), paddingTop: sz(6) + topPad, paddingBottom: sz(12) }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
           <Text style={{ fontSize: sz(16) }}>{'‹ Back'}</Text>
         </Pressable>
@@ -95,7 +101,7 @@ export default function EditPostScreen({ navigation, route }: Props) {
           contentContainerStyle={{ paddingHorizontal: sz(16), paddingBottom: listBottomPad, paddingTop: sz(8) }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: listBottomPad }}
+          scrollIndicatorInsets={{ bottom: listBottomPad, top: topPad }}
         >
           <Stagger index={0} from="bottom">
             <Field label="Heading" labelSize={sz(14)}>

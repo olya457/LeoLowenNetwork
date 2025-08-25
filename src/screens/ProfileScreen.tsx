@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   SafeAreaView,
@@ -61,6 +60,7 @@ async function ensureGalleryPermission(): Promise<boolean> {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
   const { width } = useWindowDimensions();
 
   const BASE_W = 375;
@@ -139,7 +139,7 @@ export default function ProfileScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
    
       <Stagger index={0} from="bottom" replayOnFocus>
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: 6 + topPad }]}>
           <Text style={[styles.headerTitle, { fontSize: HEADER_FONT }]}>Profile</Text>
           {mode === 'view' && (
             <Pressable
@@ -155,6 +155,7 @@ export default function ProfileScreen() {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: blockerH + 16 }}
         showsVerticalScrollIndicator={false}
+        scrollIndicatorInsets={{ top: topPad, bottom: blockerH }}
       >
       
         <Stagger index={1} from="bottom" replayOnFocus>

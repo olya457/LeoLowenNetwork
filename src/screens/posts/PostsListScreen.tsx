@@ -10,7 +10,9 @@ import {
   Image,
   Dimensions,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePosts, type Post } from '../../store/posts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostsStackParamList } from '../../navigation/types';
@@ -36,14 +38,16 @@ const EMPTY_BUTTON_SPACING = 80;
 export default function PostsListScreen({ navigation }: Props) {
   const { posts, toggleLike } = usePosts();
   const [tab, setTab] = useState<TabKey>('all');
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
 
   const W = Dimensions.get('window').width;
   const isSmall = W <= 360;
   const Hpad = 16;
   const listBottomPad = TAB_BAR_H + 24;
 
-  const active   = useMemo(() => posts.filter(p => !p.archived), [posts]);
-  const archived = useMemo(() => posts.filter(p =>  p.archived), [posts]);
+  const active = useMemo(() => posts.filter(p => !p.archived), [posts]);
+  const archived = useMemo(() => posts.filter(p => p.archived), [posts]);
 
   const data = useMemo(() => {
     const subset =
@@ -56,8 +60,8 @@ export default function PostsListScreen({ navigation }: Props) {
   }, [active, archived, tab]);
 
   const showEmpty =
-    (tab === 'all'  && active.length   === 0) ||
-    (tab === 'fav'  && data.length     === 0) ||
+    (tab === 'all' && active.length === 0) ||
+    (tab === 'fav' && data.length === 0) ||
     (tab === 'arch' && archived.length === 0);
 
   const onShare = async (p: Post) => {
@@ -74,7 +78,7 @@ export default function PostsListScreen({ navigation }: Props) {
   const Header = () => (
     <>
       <Stagger index={0} from="bottom" replayOnFocus>
-        <View style={[s.header, { paddingHorizontal: Hpad }]}>
+        <View style={[s.header, { paddingTop: 6, paddingHorizontal: Hpad }]}>
           <View style={{ width: 28, height: 28 }} />
           <Text style={[s.headerTitle, { fontSize: isSmall ? 20 : 22 }]}>Posts</Text>
           <View style={{ width: 28, height: 28 }} />
@@ -149,8 +153,8 @@ export default function PostsListScreen({ navigation }: Props) {
       {showEmpty ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: listBottomPad }}
-          scrollIndicatorInsets={{ bottom: listBottomPad }}
+          contentContainerStyle={{ paddingTop: topPad, paddingBottom: listBottomPad }}
+          scrollIndicatorInsets={{ top: topPad, bottom: listBottomPad }}
         >
           <Header />
           <Empty />
@@ -168,10 +172,10 @@ export default function PostsListScreen({ navigation }: Props) {
         <FlatList
           data={data}
           keyExtractor={(i) => i.id}
-          contentContainerStyle={{ paddingBottom: listBottomPad, paddingTop: 8 }}
+          contentContainerStyle={{ paddingTop: topPad, paddingBottom: listBottomPad }}
           ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
           showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: listBottomPad }}
+          scrollIndicatorInsets={{ top: topPad, bottom: listBottomPad }}
           ListHeaderComponent={<Header />}
           ListFooterComponent={
             tab !== 'arch' ? (

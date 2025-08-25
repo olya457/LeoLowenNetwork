@@ -1,5 +1,6 @@
 import React from 'react';
-import { SafeAreaView, View, Text, StyleSheet, Image, Pressable, ScrollView, Share } from 'react-native';
+import { SafeAreaView, View, Text, StyleSheet, Image, Pressable, ScrollView, Share, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useGroups } from '../../store/groups';
 import { useMasters } from '../../store/masters';
@@ -10,6 +11,9 @@ const C = { primary: '#DB043F', stroke: '#E6E6E6', text: '#1E1E1E', muted: '#8D8
 type Props = NativeStackScreenProps<GroupsStackParamList, 'GroupDetail'>;
 
 export default function GroupDetailScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
+  
   const { id } = route.params;
   const { getById, archiveGroup } = useGroups();
   const { masters } = useMasters();
@@ -28,7 +32,7 @@ export default function GroupDetailScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: 6 + topPad }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10}><Text style={{ fontSize: 16 }}>{'‹ Back'}</Text></Pressable>
         <Text style={s.headerTitle}>{group.title}</Text>
         <View style={{ width: 56 }} />

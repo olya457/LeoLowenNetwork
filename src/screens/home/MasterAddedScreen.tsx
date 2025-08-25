@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   SafeAreaView,
@@ -9,6 +8,7 @@ import {
   Pressable,
   Dimensions,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -24,6 +24,7 @@ const SCALE = Math.min(SW / BASE_W, SH / BASE_H, 1);
 const s = (n: number) => Math.round(n * SCALE);
 
 const TAB_BAR_H = 100;
+const TOP_PAD = Platform.OS === 'android' ? 30 : 0;
 
 export default function MasterAddedScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
@@ -43,11 +44,12 @@ export default function MasterAddedScreen({ navigation }: Props) {
 
       <ScrollView
         contentContainerStyle={{
+          paddingTop: TOP_PAD,
           paddingBottom: s(24) + curtainH + s(56) + s(16), 
           paddingHorizontal: 0,
         }}
         showsVerticalScrollIndicator={false}
-        scrollIndicatorInsets={{ bottom: curtainH }}
+        scrollIndicatorInsets={{ top: TOP_PAD, bottom: curtainH }}
       >
         <Stagger index={1} from="bottom">
           <Text

@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { SafeAreaView, View, Text, StyleSheet, ScrollView, Image, Pressable } from 'react-native';
+import { SafeAreaView, View, Text, StyleSheet, ScrollView, Image, Pressable, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostsStackParamList } from '../../navigation/types';
@@ -10,6 +9,7 @@ type Props = NativeStackScreenProps<PostsStackParamList, 'Article'>;
 
 export default function ArticleScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
   const { id } = route.params; 
   const art = ARTICLES[id];
 
@@ -18,7 +18,7 @@ export default function ArticleScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: 6 + topPad }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
           <Text style={s.back}>{'‹ Back'}</Text>
         </Pressable>

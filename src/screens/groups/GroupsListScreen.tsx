@@ -1,8 +1,7 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView, View, Text, StyleSheet, Image, Pressable,
-  FlatList, Dimensions, Share, ScrollView,
+  FlatList, Dimensions, Share, ScrollView, Platform
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -24,6 +23,7 @@ const TAB_BAR_H = 100;
 
 export default function GroupsListScreen() {
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
   const nav = useNavigation<NativeStackNavigationProp<GroupsStackParamList>>();
   const { groups, toggleFavorite } = useGroups();
   const [tab, setTab] = useState<'active' | 'archived'>('active');
@@ -49,7 +49,7 @@ export default function GroupsListScreen() {
   const Header = () => (
     <>
       <Stagger index={0} from="bottom" replayOnFocus>
-        <View style={[s.header, { paddingHorizontal: Hpad }]}>
+        <View style={[s.header, { paddingHorizontal: Hpad, paddingTop: 6 + topPad }]}>
           <Text style={[s.headerTitle, { fontSize: isSmall ? 20 : 22 }]}>Groups</Text>
         </View>
       </Stagger>
@@ -147,7 +147,7 @@ export default function GroupsListScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: listBottomPad }}
-          scrollIndicatorInsets={{ bottom: listBottomPad }}
+          scrollIndicatorInsets={{ top: topPad, bottom: listBottomPad }}
         >
           <Header />
           <Empty />
@@ -165,7 +165,7 @@ export default function GroupsListScreen() {
           ListHeaderComponent={<Header />}
           ListFooterComponent={<FooterButton idx={data.length + 2} />}
           showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: listBottomPad }}
+          scrollIndicatorInsets={{ top: topPad, bottom: listBottomPad }}
         />
       )}
 
@@ -178,7 +178,7 @@ export default function GroupsListScreen() {
 }
 
 const s = StyleSheet.create({
-  header: { paddingTop: 6, paddingBottom: 8 },
+  header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
   headerTitle: { fontWeight: '800', color: C.text, textAlign: 'center' },
 
   tabs: { flexDirection: 'row', backgroundColor: '#F3F3F3', borderRadius: 16, padding: 4 },

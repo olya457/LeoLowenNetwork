@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
@@ -12,6 +11,7 @@ import {
   Dimensions,
   Alert,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Stagger from '../components/Stagger';
@@ -47,7 +47,6 @@ function dayLabel(d: Date) {
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 }
 function monthMatrix(year: number, month: number) {
-
   const first = new Date(year, month, 1);
   const startOffset = first.getDay(); 
   const firstCell = new Date(year, month, 1 - startOffset);
@@ -64,6 +63,7 @@ function monthMatrix(year: number, month: number) {
 
 export default function CalendarScreen() {
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
 
   const { width } = useWindowDimensions();
   const BASE_W = 375;
@@ -161,98 +161,99 @@ export default function CalendarScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       <Stagger index={0} from="bottom" replayOnFocus>
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: 6 + topPad }]}>
           <Text style={[styles.headerTitle, { fontSize: s(22) }]}>Calendar events</Text>
-        </View>
-      </Stagger>
-
-      <Stagger index={1} from="bottom" replayOnFocus>
-        <View style={[styles.card, { padding: s(12), marginHorizontal: 16, borderRadius: s(16) }]}>
-          <View style={styles.monthRow}>
-            <Text style={[styles.monthText, { fontSize: s(16) }]}>
-              {monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())}
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable
-                style={[styles.navBtn, { width: s(28), height: s(28), borderRadius: s(14) }]}
-                onPress={() => setCurrentMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-              ><Text style={[styles.navTxt, { fontSize: s(16) }]}>‹</Text></Pressable>
-              <Pressable
-                style={[styles.navBtn, { width: s(28), height: s(28), borderRadius: s(14) }]}
-                onPress={() => setCurrentMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-              ><Text style={[styles.navTxt, { fontSize: s(16) }]}>›</Text></Pressable>
-            </View>
-          </View>
-
-          <View style={[styles.weekRow, { paddingBottom: 6, paddingHorizontal: 2 }]}>
-            {['SUN','MON','TUE','WED','THU','FRI','SAT'].map((w) => (
-              <Text key={w} style={[styles.weekTxt, { fontSize: s(10), width: s(32) }]}>{w}</Text>
-            ))}
-          </View>
-
-          <View style={{ gap: 6 }}>
-            {matrix.map((row, ri) => (
-              <View key={ri} style={{ flexDirection: 'row', gap: 6, justifyContent: 'space-between' }}>
-                {row.map((d, di) => {
-                  const inMonth = d.getMonth() === currentMonth.getMonth();
-                  const isSelected = ymd(d) === selectedKey;
-                  const hasEvents = (eventsByDay.get(ymd(d)) ?? []).length > 0;
-                  const dotColor = (() => {
-                    const list = eventsByDay.get(ymd(d)) ?? [];
-                    if (!list.length) return undefined;
-                    if (list.some(e => e.priority === 'red')) return C.dot.red;
-                    if (list.some(e => e.priority === 'orange')) return C.dot.orange;
-                    return C.dot.yellow;
-                  })();
-
-                  return (
-                    <Pressable
-                      key={di}
-                      onPress={() => {
-                        setSelectedDay(d);
-                        setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-                      }}
-                      style={[
-                        styles.dayCell,
-                        { width: cell, height: cell, borderRadius: isSelected ? cell / 2 : s(12) },
-                        isSelected && { backgroundColor: C.primary },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.dayTxt,
-                          { fontSize: s(15) },
-                          !inMonth && { color: '#C7C7C7' },
-                          isSelected && { color: '#fff', fontWeight: '700' },
-                        ]}
-                      >
-                        {d.getDate()}
-                      </Text>
-                      {hasEvents && <View style={[styles.dot, { width: s(6), height: s(6), borderRadius: s(3), backgroundColor: dotColor }]} />}
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
-          </View>
-        </View>
-      </Stagger>
-
-      <Stagger index={2} from="bottom" replayOnFocus>
-        <View style={[styles.dayHeader, { marginTop: s(12), paddingHorizontal: 16 }]}>
-          <Text style={[styles.dayHeaderText, { fontSize: s(18) }]} numberOfLines={1}>
-            {dayLabel(selectedDay)}
-          </Text>
-          <Pressable style={[styles.plusBtn, { height: s(32), paddingHorizontal: s(14), borderRadius: s(16) }]} onPress={openForCreate}>
-            <Text style={[styles.plusTxt, { fontSize: s(18) }]}>＋</Text>
-          </Pressable>
         </View>
       </Stagger>
 
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: contentBottomPad }}
         showsVerticalScrollIndicator={false}
+        scrollIndicatorInsets={{ top: topPad, bottom: blockerH }}
       >
+        <Stagger index={1} from="bottom" replayOnFocus>
+          <View style={[styles.card, { padding: s(12), borderRadius: s(16) }]}>
+            <View style={styles.monthRow}>
+              <Text style={[styles.monthText, { fontSize: s(16) }]}>
+                {monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())}
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable
+                  style={[styles.navBtn, { width: s(28), height: s(28), borderRadius: s(14) }]}
+                  onPress={() => setCurrentMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+                ><Text style={[styles.navTxt, { fontSize: s(16) }]}>‹</Text></Pressable>
+                <Pressable
+                  style={[styles.navBtn, { width: s(28), height: s(28), borderRadius: s(14) }]}
+                  onPress={() => setCurrentMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+                ><Text style={[styles.navTxt, { fontSize: s(16) }]}>›</Text></Pressable>
+              </View>
+            </View>
+
+            <View style={[styles.weekRow, { paddingBottom: 6, paddingHorizontal: 2 }]}>
+              {['SUN','MON','TUE','WED','THU','FRI','SAT'].map((w) => (
+                <Text key={w} style={[styles.weekTxt, { fontSize: s(10), width: s(32) }]}>{w}</Text>
+              ))}
+            </View>
+
+            <View style={{ gap: 6 }}>
+              {matrix.map((row, ri) => (
+                <View key={ri} style={{ flexDirection: 'row', gap: 6, justifyContent: 'space-between' }}>
+                  {row.map((d, di) => {
+                    const inMonth = d.getMonth() === currentMonth.getMonth();
+                    const isSelected = ymd(d) === selectedKey;
+                    const hasEvents = (eventsByDay.get(ymd(d)) ?? []).length > 0;
+                    const dotColor = (() => {
+                      const list = eventsByDay.get(ymd(d)) ?? [];
+                      if (!list.length) return undefined;
+                      if (list.some(e => e.priority === 'red')) return C.dot.red;
+                      if (list.some(e => e.priority === 'orange')) return C.dot.orange;
+                      return C.dot.yellow;
+                    })();
+
+                    return (
+                      <Pressable
+                        key={di}
+                        onPress={() => {
+                          setSelectedDay(d);
+                          setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+                        }}
+                        style={[
+                          styles.dayCell,
+                          { width: cell, height: cell, borderRadius: isSelected ? cell / 2 : s(12) },
+                          isSelected && { backgroundColor: C.primary },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.dayTxt,
+                            { fontSize: s(15) },
+                            !inMonth && { color: '#C7C7C7' },
+                            isSelected && { color: '#fff', fontWeight: '700' },
+                          ]}
+                        >
+                          {d.getDate()}
+                        </Text>
+                        {hasEvents && <View style={[styles.dot, { width: s(6), height: s(6), borderRadius: s(3), backgroundColor: dotColor }]} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+          </View>
+        </Stagger>
+
+        <Stagger index={2} from="bottom" replayOnFocus>
+          <View style={[styles.dayHeader, { marginTop: s(12) }]}>
+            <Text style={[styles.dayHeaderText, { fontSize: s(18) }]} numberOfLines={1}>
+              {dayLabel(selectedDay)}
+            </Text>
+            <Pressable style={[styles.plusBtn, { height: s(32), paddingHorizontal: s(14), borderRadius: s(16) }]} onPress={openForCreate}>
+              <Text style={[styles.plusTxt, { fontSize: s(18) }]}>＋</Text>
+            </Pressable>
+          </View>
+        </Stagger>
+        
         {dayEvents.length === 0 ? (
           <Stagger index={3} from="bottom" replayOnFocus>
             <View style={[styles.empty, { paddingTop: s(36), paddingHorizontal: 32 }]}>
@@ -289,10 +290,10 @@ export default function CalendarScreen() {
                   </View>
 
                   <View style={styles.eventActions}>
-                    <Pressable style={[styles.iconBtn, { width: s(46), height: s(58), borderTopRightRadius: s(16), borderBottomRightRadius: s(16), backgroundColor: '#FFF4F7' }]} onPress={() => openForEdit(ev)}>
+                    <Pressable style={[styles.iconBtn, { width: s(46), height: s(58), backgroundColor: '#FFF4F7', borderTopRightRadius: 0, borderBottomRightRadius: 0 }]} onPress={() => openForEdit(ev)}>
                       <Text style={[styles.iconTxt, { color: C.primary, fontSize: s(16) }]}>✎</Text>
                     </Pressable>
-                    <Pressable style={[styles.iconBtn, { width: s(46), height: s(58), borderTopRightRadius: s(16), borderBottomRightRadius: s(16), backgroundColor: C.primary }]} onPress={() => removeEvent(ev.id)}>
+                    <Pressable style={[styles.iconBtn, { width: s(46), height: s(58), backgroundColor: C.primary, borderTopRightRadius: s(16), borderBottomRightRadius: s(16) }]} onPress={() => removeEvent(ev.id)}>
                       <Text style={[styles.iconTxt, { color: '#fff', fontSize: s(16) }]}>🗑</Text>
                     </Pressable>
                   </View>

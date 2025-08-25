@@ -1,8 +1,7 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView, View, Text, StyleSheet, FlatList, ScrollView,
-  Pressable, Share, Image, Dimensions
+  Pressable, Share, Image, Dimensions, Platform
 } from 'react-native';
 import { useMasters, type Master } from '../../store/masters';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -21,7 +20,8 @@ const COLORS = {
   textMuted: '#8D8D8D',
 };
 
-const TAB_BAR_H = 100; 
+const TAB_BAR_H = 100;
+const TOP_PAD = Platform.OS === 'android' ? 30 : 0;
 
 export default function HomeListScreen({ navigation }: Props) {
   const { masters, categories, toggleFavorite } = useMasters();
@@ -111,9 +111,9 @@ export default function HomeListScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safe}>
       {isEmpty ? (
         <ScrollView
-          contentContainerStyle={{ paddingBottom: TAB_BAR_H + 24 }}
+          contentContainerStyle={{ paddingTop: TOP_PAD, paddingBottom: TAB_BAR_H + 24 }}
           showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: TAB_BAR_H + 24 }}
+          scrollIndicatorInsets={{ top: TOP_PAD, bottom: TAB_BAR_H + 24 }}
         >
           <Header />
           <Stagger index={2} from="bottom" replayOnFocus>
@@ -139,7 +139,7 @@ export default function HomeListScreen({ navigation }: Props) {
           numColumns={2}
           columnWrapperStyle={{ gap, paddingHorizontal: horizontalPad }}
           contentContainerStyle={{
-            paddingTop: 8,
+            paddingTop: TOP_PAD,
             paddingBottom: TAB_BAR_H + 24, 
           }}
           ListHeaderComponent={<Header />}
@@ -176,7 +176,7 @@ export default function HomeListScreen({ navigation }: Props) {
             </Stagger>
           )}
           showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: TAB_BAR_H + 24 }}
+          scrollIndicatorInsets={{ top: TOP_PAD, bottom: TAB_BAR_H + 24 }}
         />
       )}
 

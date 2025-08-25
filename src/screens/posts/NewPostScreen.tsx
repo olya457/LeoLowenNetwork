@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
@@ -76,6 +75,7 @@ function fmtTime(iso?: string) {
 
 export default function NewPostScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
 
   const TAB_BAR_H = 100;
 
@@ -238,7 +238,7 @@ export default function NewPostScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: 6 + topPad }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
           <Text style={{ fontSize: 16 }}>{'‹ Back'}</Text>
         </Pressable>
@@ -248,8 +248,8 @@ export default function NewPostScreen({ navigation }: Props) {
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={{ padding: 16 }}
-          scrollIndicatorInsets={{ bottom: blockerH }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: blockerH + 16 }}
+          scrollIndicatorInsets={{ top: topPad, bottom: blockerH }}
           keyboardShouldPersistTaps="handled"
           style={{ backgroundColor: '#fff' }}
         >

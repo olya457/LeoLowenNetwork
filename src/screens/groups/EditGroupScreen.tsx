@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView, View, Text, StyleSheet, TextInput, Pressable, ScrollView, Image, Alert,
@@ -36,6 +35,7 @@ export default function EditGroupScreen({ route, navigation }: Props) {
   const { masters } = useMasters();
 
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 30 : 0;
   const { width } = useWindowDimensions();
 
   const BASE_W = 375;
@@ -147,7 +147,7 @@ export default function EditGroupScreen({ route, navigation }: Props) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       <Stagger index={0} from="bottom" replayOnFocus>
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: 6 + topPad }]}>
           <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
             <Text style={{ fontSize: s(16) }}>{'‹ Back'}</Text>
           </Pressable>
@@ -160,7 +160,7 @@ export default function EditGroupScreen({ route, navigation }: Props) {
         contentContainerStyle={{ padding: 16, paddingBottom: contentBottomPad }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        scrollIndicatorInsets={{ bottom: blockerH }}
+        scrollIndicatorInsets={{ top: topPad, bottom: blockerH }}
       >
         <Stagger index={1} from="bottom" replayOnFocus>
           <Text style={[styles.label, { fontSize: s(14) }]}>Heading</Text>

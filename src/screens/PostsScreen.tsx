@@ -1,9 +1,13 @@
 import React from 'react';
-import { SafeAreaView, StyleSheet, Text } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function PostsScreen() {
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'android' ? insets.top + 20 : 0;
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { paddingTop: topPad }]}>
       <Text style={styles.title}>Posts Screen</Text>
     </SafeAreaView>
   );

@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
@@ -60,23 +59,24 @@ export default function NewMasterScreen({ navigation }: Props) {
   const { categories, addMaster } = useMasters();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const topPad = Platform.OS === 'android' ? (insets.top + 20) : 0;
 
-  const scale = Math.min(width / 375, 1); 
+  const scale = Math.min(width / 375, 1);
   const isSmall = width < 360;
   const INPUT_H = Math.max(38, Math.round(44 * scale));
-  const CHIP_H  = Math.max(24, Math.round(28 * scale));
-  const PHOTO   = Math.max(68, Math.round(84 * scale));
+  const CHIP_H = Math.max(24, Math.round(28 * scale));
+  const PHOTO = Math.max(68, Math.round(84 * scale));
   const FS_LABEL = Math.round(14 * Math.max(scale, 0.85));
   const FS_INPUT = Math.round(16 * Math.max(scale, 0.85));
   const FS_HEADER = Math.round((isSmall ? 20 : 22) * Math.max(scale, 0.9));
   const FS_SAVE = Math.round(18 * Math.max(scale, 0.9));
 
-  const padH = 16; 
+  const padH = 16;
 
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [price, setPrice] = useState('');
-  const [currency, setCurrency] = useState<'$' | '€'>('$'); 
+  const [currency, setCurrency] = useState<'$' | '€'>('$');
   const [category, setCategory] = useState('');
   const [photoUri, setPhotoUri] = useState<string | undefined>(undefined);
 
@@ -137,168 +137,170 @@ export default function NewMasterScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Stagger index={0}>
-        <View style={[s.header, { paddingHorizontal: padH }]}>
-          <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
-            <Text style={{ fontSize: Math.round(16 * Math.max(scale, 0.9)) }}>{'‹ Back'}</Text>
-          </Pressable>
-          <Text style={[s.headerTitle, { fontSize: FS_HEADER }]}>New master</Text>
-          <View style={{ width: 56 }} />
-        </View>
-      </Stagger>
+      <View style={{ flex: 1, paddingTop: topPad }}>
+        <Stagger index={0}>
+          <View style={[s.header, { paddingHorizontal: padH }]}>
+            <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
+              <Text style={{ fontSize: Math.round(16 * Math.max(scale, 0.9)) }}>{'‹ Back'}</Text>
+            </Pressable>
+            <Text style={[s.headerTitle, { fontSize: FS_HEADER }]}>New master</Text>
+            <View style={{ width: 56 }} />
+          </View>
+        </Stagger>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: padH, paddingTop: 8, paddingBottom: contentPadBottom }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          scrollIndicatorInsets={{ bottom: curtainH }}
-        >
-          <Stagger index={1}>
-            <Field label="Name" labelSize={FS_LABEL}>
-              <TextInput
-                placeholder="Text"
-                placeholderTextColor={COLORS.hint}
-                value={name}
-                onChangeText={setName}
-                style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
-              />
-            </Field>
-          </Stagger>
-
-          <Stagger index={2}>
-            <Field label="Role" labelSize={FS_LABEL}>
-              <TextInput
-                placeholder="Text"
-                placeholderTextColor={COLORS.hint}
-                value={role}
-                onChangeText={setRole}
-                style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
-              />
-            </Field>
-          </Stagger>
-
-          <Stagger index={3}>
-            <Field label="Cost of service" labelSize={FS_LABEL}>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            contentContainerStyle={{ paddingHorizontal: padH, paddingBottom: contentPadBottom }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            scrollIndicatorInsets={{ top: topPad, bottom: curtainH }}
+          >
+            <Stagger index={1}>
+              <Field label="Name" labelSize={FS_LABEL}>
                 <TextInput
                   placeholder="Text"
                   placeholderTextColor={COLORS.hint}
-                  value={price}
-                  onChangeText={setPrice}
-                  keyboardType="numeric"
-                  style={[s.input, { flex: 1, height: INPUT_H, fontSize: FS_INPUT }]}
+                  value={name}
+                  onChangeText={setName}
+                  style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
                 />
-                <Pressable
-                  style={[s.currBtn, { height: INPUT_H }, currency === '$' && s.currActive]}
-                  onPress={() => setCurrency('$')}
-                >
-                  <Text style={[s.currText, currency === '$' && s.currTextActive, { fontSize: FS_INPUT - 1 }]}>$</Text>
-                </Pressable>
-                <Pressable
-                  style={[s.currBtn, { height: INPUT_H }, currency === '€' && s.currActive]}
-                  onPress={() => setCurrency('€')}
-                >
-                  <Text style={[s.currText, currency === '€' && s.currTextActive, { fontSize: FS_INPUT - 1 }]}>€</Text>
-                </Pressable>
-              </View>
-            </Field>
-          </Stagger>
+              </Field>
+            </Stagger>
 
-          <Stagger index={4}>
-            <Field label="Category" labelSize={FS_LABEL}>
-              <TextInput
-                placeholder="Text"
-                placeholderTextColor={COLORS.hint}
-                value={category}
-                onChangeText={setCategory}
-                style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
-              />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8, paddingTop: 8 }}
-              >
-                {allCats.map((c) => {
-                  const active = c === category;
-                  return (
-                    <Pressable
-                      key={c}
-                      onPress={() => setCategory(c)}
-                      style={[
-                        s.chip,
-                        {
-                          height: CHIP_H,
-                          paddingHorizontal: Math.round(12 * scale),
-                          borderRadius: Math.round(14 * scale),
-                        },
-                        active && { borderColor: COLORS.primary, backgroundColor: COLORS.chipActiveBg },
-                      ]}
-                    >
-                      <Text style={{ color: active ? COLORS.primary : '#6B6B6B', fontWeight: '600', fontSize: Math.round(13 * Math.max(scale, 0.9)) }}>
-                        {c}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </Field>
-          </Stagger>
+            <Stagger index={2}>
+              <Field label="Role" labelSize={FS_LABEL}>
+                <TextInput
+                  placeholder="Text"
+                  placeholderTextColor={COLORS.hint}
+                  value={role}
+                  onChangeText={setRole}
+                  style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
+                />
+              </Field>
+            </Stagger>
 
-          <Stagger index={5}>
-            <Field label="Photo" labelSize={FS_LABEL}>
-              {photoUri ? (
-                <View
-                  style={[
-                    s.photoWrap,
-                    { width: PHOTO + 20, height: PHOTO + 20, borderRadius: Math.round(16 * scale) },
-                  ]}
-                >
-                  <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
+            <Stagger index={3}>
+              <Field label="Cost of service" labelSize={FS_LABEL}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    placeholder="Text"
+                    placeholderTextColor={COLORS.hint}
+                    value={price}
+                    onChangeText={setPrice}
+                    keyboardType="numeric"
+                    style={[s.input, { flex: 1, height: INPUT_H, fontSize: FS_INPUT }]}
+                  />
                   <Pressable
-                    onPress={() => setPhotoUri(undefined)}
-                    style={[
-                      s.removeBadge,
-                      {
-                        width: Math.round(28 * scale),
-                        height: Math.round(28 * scale),
-                        borderRadius: Math.round(14 * scale),
-                      },
-                    ]}
-                    hitSlop={10}
+                    style={[s.currBtn, { height: INPUT_H }, currency === '$' && s.currActive]}
+                    onPress={() => setCurrency('$')}
                   >
-                    <Text style={{ color: '#fff', fontWeight: '800' }}>×</Text>
+                    <Text style={[s.currText, currency === '$' && s.currTextActive, { fontSize: FS_INPUT - 1 }]}>$</Text>
+                  </Pressable>
+                  <Pressable
+                    style={[s.currBtn, { height: INPUT_H }, currency === '€' && s.currActive]}
+                    onPress={() => setCurrency('€')}
+                  >
+                    <Text style={[s.currText, currency === '€' && s.currTextActive, { fontSize: FS_INPUT - 1 }]}>€</Text>
                   </Pressable>
                 </View>
-              ) : (
-                <Pressable
-                  onPress={pickImage}
-                  style={[
-                    s.photoBtn,
-                    { width: PHOTO, height: PHOTO, borderRadius: Math.round(14 * scale) },
-                  ]}
-                >
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: Math.round(18 * Math.max(scale, 0.9)) }}>
-                    ＋
-                  </Text>
-                </Pressable>
-              )}
-            </Field>
-          </Stagger>
+              </Field>
+            </Stagger>
 
-          <Stagger index={6}>
-            <View style={{ marginTop: 8 }}>
-              <Pressable
-                style={[s.saveBtn, !canSave && { opacity: 0.5 }, { height: Math.round(56 * Math.max(scale, 0.9)), borderRadius: Math.round(28 * Math.max(scale, 0.9)) }]}
-                onPress={onSave}
-                disabled={!canSave}
-              >
-                <Text style={[s.saveText, { fontSize: FS_SAVE }]}>Save</Text>
-              </Pressable>
-            </View>
-          </Stagger>
-        </ScrollView>
-      </KeyboardAvoidingView>
+            <Stagger index={4}>
+              <Field label="Category" labelSize={FS_LABEL}>
+                <TextInput
+                  placeholder="Text"
+                  placeholderTextColor={COLORS.hint}
+                  value={category}
+                  onChangeText={setCategory}
+                  style={[s.input, { height: INPUT_H, fontSize: FS_INPUT }]}
+                />
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 8, paddingTop: 8 }}
+                >
+                  {allCats.map((c) => {
+                    const active = c === category;
+                    return (
+                      <Pressable
+                        key={c}
+                        onPress={() => setCategory(c)}
+                        style={[
+                          s.chip,
+                          {
+                            height: CHIP_H,
+                            paddingHorizontal: Math.round(12 * scale),
+                            borderRadius: Math.round(14 * scale),
+                          },
+                          active && { borderColor: COLORS.primary, backgroundColor: COLORS.chipActiveBg },
+                        ]}
+                      >
+                        <Text style={{ color: active ? COLORS.primary : '#6B6B6B', fontWeight: '600', fontSize: Math.round(13 * Math.max(scale, 0.9)) }}>
+                          {c}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </Field>
+            </Stagger>
+
+            <Stagger index={5}>
+              <Field label="Photo" labelSize={FS_LABEL}>
+                {photoUri ? (
+                  <View
+                    style={[
+                      s.photoWrap,
+                      { width: PHOTO + 20, height: PHOTO + 20, borderRadius: Math.round(16 * scale) },
+                    ]}
+                  >
+                    <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
+                    <Pressable
+                      onPress={() => setPhotoUri(undefined)}
+                      style={[
+                        s.removeBadge,
+                        {
+                          width: Math.round(28 * scale),
+                          height: Math.round(28 * scale),
+                          borderRadius: Math.round(14 * scale),
+                        },
+                      ]}
+                      hitSlop={10}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '800' }}>×</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <Pressable
+                    onPress={pickImage}
+                    style={[
+                      s.photoBtn,
+                      { width: PHOTO, height: PHOTO, borderRadius: Math.round(14 * scale) },
+                    ]}
+                  >
+                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: Math.round(18 * Math.max(scale, 0.9)) }}>
+                      ＋
+                    </Text>
+                  </Pressable>
+                )}
+              </Field>
+            </Stagger>
+
+            <Stagger index={6}>
+              <View style={{ marginTop: 8 }}>
+                <Pressable
+                  style={[s.saveBtn, !canSave && { opacity: 0.5 }, { height: Math.round(56 * Math.max(scale, 0.9)), borderRadius: Math.round(28 * Math.max(scale, 0.9)) }]}
+                  onPress={onSave}
+                  disabled={!canSave}
+                >
+                  <Text style={[s.saveText, { fontSize: FS_SAVE }]}>Save</Text>
+                </Pressable>
+              </View>
+            </Stagger>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
 
       <View
         pointerEvents="none"
